@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Live Auction Overlay</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:'Fredoka',sans-serif;
+    background:#111;
+    color:white;
+    overflow:hidden;
+}
+
+/* CONTROL PANEL */
+.controls{
+    position:fixed;
+    left:20px;
+    top:20px;
+    width:320px;
+    background:#222;
+    border-radius:20px;
+    padding:20px;
+    z-index:1000;
+}
+
+.controls h2{
+    margin-bottom:15px;
+}
+
+input,button{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    cursor:pointer;
+    font-weight:700;
+}
+
+.btn{
+    background:#ff0050;
+    color:white;
+}
+
+.btn2{
+    background:#00f2ea;
+    color:black;
+}
+
+/* OVERLAY */
+.overlay{
+    position:absolute;
+    top:20px;
+    right:20px;
+    width:380px;
+}
+
+.auction-box{
+    background:rgba(15,15,15,.92);
+    border:4px solid #ff0050;
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 0 30px rgba(255,0,80,.7);
+    animation:glow 2s infinite;
+}
+
+.title{
+    text-align:center;
+    font-size:34px;
+    font-weight:700;
+}
+
+.item{
+    text-align:center;
+    font-size:22px;
+    margin-top:10px;
+    color:#ddd;
+}
+
+.price{
+    text-align:center;
+    font-size:64px;
+    font-weight:700;
+    color:#00f2ea;
+    margin-top:15px;
+    animation:pulse 1.5s infinite;
+}
+
+.bidder{
+    text-align:center;
+    font-size:26px;
+    margin-top:10px;
+}
+
+.timer{
+    text-align:center;
+    font-size:48px;
+    color:#ffe66d;
+    margin-top:15px;
+    font-weight:700;
+}
+
+.status{
+    margin-top:15px;
+    text-align:center;
+    background:#ff0050;
+    padding:12px;
+    border-radius:15px;
+    font-weight:700;
+}
+
+.sold{
+    display:none;
+    text-align:center;
+    font-size:70px;
+    color:#00ff88;
+    margin-top:20px;
+    animation:pop .6s;
+}
+
+@keyframes pulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+}
+
+@keyframes glow{
+    0%,100%{
+        box-shadow:0 0 25px rgba(255,0,80,.6);
+    }
+    50%{
+        box-shadow:0 0 50px rgba(255,0,80,1);
+    }
+}
+
+@keyframes pop{
+    from{
+        transform:scale(0);
+        opacity:0;
+    }
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- CONTROL PANEL -->
+<div class="controls">
+    <h2>🔨 Auction Controls</h2>
+
+    <input id="itemInput" placeholder="Item name">
+    <button class="btn2" onclick="setItem()">Set Item</button>
+
+    <input id="bidderInput" placeholder="Highest bidder">
+    <input id="bidInput" type="number" placeholder="Bid amount">
+
+    <button class="btn" onclick="newBid()">Update Bid</button>
+
+    <button class="btn2" onclick="addBid(1)">+1</button>
+    <button class="btn2" onclick="addBid(5)">+5</button>
+    <button class="btn2" onclick="addBid(10)">+10</button>
+
+    <button class="btn" onclick="resetTimer()">Reset Timer</button>
+    <button class="btn" onclick="markSold()">SOLD</button>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay">
+    <div class="auction-box">
+
+        <div class="title">
+            🔨 LIVE AUCTION
+        </div>
+
+        <div class="item" id="item">
+            Mystery Item
+        </div>
+
+        <div class="price" id="price">
+            £0
+        </div>
+
+        <div class="bidder" id="bidder">
+            Highest: Nobody
+        </div>
+
+        <div class="timer" id="timer">
+            30
+        </div>
+
+        <div class="status">
+            SUDDEN DEATH
+        </div>
+
+        <div class="sold" id="sold">
+            SOLD!
+        </div>
+
+    </div>
+</div>
+
+<script>
+let currentBid = 0;
+let currentBidder = "Nobody";
+let timeLeft = 30;
+let sold = false;
+
+function updateDisplay(){
+    document.getElementById("price").textContent =
+        "£" + currentBid;
+
+    document.getElementById("bidder").textContent =
+        "Highest: " + currentBidder;
+
+    document.getElementById("timer").textContent =
+        timeLeft;
+}
+
+function setItem(){
+    const item =
+        document.getElementById("itemInput").value;
+
+    if(item)
+        document.getElementById("item").textContent =
+            item;
+}
+
+function newBid(){
+    const bidder =
+        document.getElementById("bidderInput").value;
+
+    const bid =
+        parseInt(
+            document.getElementById("bidInput").value
+        );
+
+    if(!isNaN(bid)){
+        currentBid = bid;
+
+        if(bidder)
+            currentBidder = bidder;
+
+        timeLeft = 30;
+        sold = false;
+
+        document.getElementById("sold").style.display =
+            "none";
+
+        updateDisplay();
+    }
+}
+
+function addBid(amount){
+    currentBid += amount;
+    timeLeft = 30;
+    updateDisplay();
+}
+
+function resetTimer(){
+    timeLeft = 30;
+    updateDisplay();
+}
+
+function markSold(){
+    sold = true;
+    document.getElementById("sold").style.display =
+        "block";
+}
+
+setInterval(()=>{
+    if(timeLeft > 0 && !sold){
+        timeLeft--;
+        updateDisplay();
+
+        if(timeLeft === 0){
+            markSold();
+        }
+    }
+},1000);
+
+updateDisplay();
+</script>
+
+</body>
+</html>
